@@ -242,6 +242,9 @@ button.btn-lg, .btn-lg { padding: 13px 20px; font-size: 1rem; font-weight: 600; 
 .tile.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
 .tile.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
 .tile.good { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.tile.info { background: var(--info-bg); color: var(--info); border-color: transparent; }
+.tile { cursor: pointer; transition: transform .12s; }
+.tile:hover { transform: translateY(-1px); }
 .tile.sel { outline: 2px solid currentColor; outline-offset: -2px; }
 .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 

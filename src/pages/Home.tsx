@@ -248,7 +248,7 @@ function ReviewerHome() {
   const [rows, setRows] = useState<SaaoRow[] | null>(null)
   const [newUsers, setNewUsers] = useState<number | null>(null)
   const [daysBefore, setDaysBefore] = useState(2)
-  const [filter, setFilter] = useState<'all' | 'notyet' | 'mine'>('all')
+  const [filter, setFilter] = useState<TileKey>('all')
 
   useEffect(() => {
     setRows(null)
@@ -262,19 +262,18 @@ function ReviewerHome() {
   const isAdmin = profile?.role === 'admin'
   const myState: RowState = isAdmin ? 'forwarded' : 'submitted'
   const count = (st: RowState[]) => (rows ?? []).filter((r) => st.includes(r.state)).length
+  // প্রতিটি ঘর চাপলে শুধু ওই অবস্থার এসএএও-রা দেখাবে; আবার চাপলে সবাই
+  const tiles: { key: TileKey; label: string; states: RowState[]; cls: string; title: string }[] = [
+    { key: 'mine', label: isAdmin ? 'আপনার অনুমোদনের অপেক্ষায়' : 'আপনার যাচাইয়ের অপেক্ষায়', states: [myState], cls: 'warn', title: 'আপনার কাজ বাকি' },
+    { key: 'notyet', label: 'জমা দেননি', states: ['none', 'draft', 'returned'], cls: 'bad', title: 'যাঁরা এখনো জমা দেননি (ফেরত পাওয়াসহ)' },
+    { key: 'other', label: isAdmin ? 'কো-এডমিনের যাচাইয়ে' : 'উপজেলা কৃষি অফিসারের কাছে', states: [isAdmin ? 'submitted' : 'forwarded'], cls: 'info', title: isAdmin ? 'কো-এডমিনের যাচাইয়ে আছে' : 'উপজেলা কৃষি অফিসারের কাছে আছে' },
+    { key: 'approved', label: 'অনুমোদিত', states: ['approved'], cls: 'good', title: 'অনুমোদিত সূচি' },
+  ]
+  const active = tiles.find((t) => t.key === filter)
   const shown = useMemo(() => {
     const r = rows ?? []
-    if (filter === 'notyet') return r.filter((x) => ['none', 'draft', 'returned'].includes(x.state))
-    if (filter === 'mine') return r.filter((x) => x.state === myState || (isAdmin && x.state === 'submitted'))
-    return r
-  }, [rows, filter, myState, isAdmin])
-
-  const tiles: { label: string; n: number; cls: string; f: typeof filter }[] = [
-    { label: isAdmin ? 'আপনার অনুমোদনের অপেক্ষায়' : 'আপনার যাচাইয়ের অপেক্ষায়', n: count([myState]), cls: 'warn', f: 'mine' },
-    { label: 'জমা দেননি', n: count(['none', 'draft', 'returned']), cls: 'bad', f: 'notyet' },
-    { label: isAdmin ? 'কো-এডমিনের যাচাইয়ে' : 'উপজেলা কৃষি অফিসারের কাছে', n: count([isAdmin ? 'submitted' : 'forwarded']), cls: '', f: 'all' },
-    { label: 'অনুমোদিত', n: count(['approved']), cls: 'good', f: 'all' },
-  ]
+    return active ? r.filter((x) => active.states.includes(x.state)) : r
+  }, [rows, active])
 
   return (
     <div className="page narrow">
@@ -303,8 +302,8 @@ function ReviewerHome() {
 
         <div className="tiles">
           {tiles.map((t) => (
-            <button type="button" key={t.label} className={`tile ${t.cls}${filter === t.f && t.f !== 'all' ? ' sel' : ''}`} onClick={() => setFilter(filter === t.f ? 'all' : t.f)}>
-              <b>{rows ? bn(t.n) : '…'}</b><span>{t.label}</span>
+            <button type="button" key={t.key} aria-pressed={filter === t.key} className={`tile ${t.cls}${filter === t.key ? ' sel' : ''}`} onClick={() => setFilter(filter === t.key ? 'all' : t.key)}>
+              <b>{rows ? bn(count(t.states)) : '…'}</b><span>{t.label}</span>
             </button>
           ))}
         </div>
@@ -314,9 +313,10 @@ function ReviewerHome() {
         {rows && rows.length > 0 && (
           <>
             <div className="row between small" style={{ marginTop: 10 }}>
-              <span className="muted">{filter === 'all' ? `সব ব্লক (${bn(rows.length)})` : filter === 'notyet' ? 'যাঁরা জমা দেননি' : 'আপনার কাজ বাকি'}</span>
+              <span className="muted">{active ? `${active.title} (${bn(shown.length)})` : `সব ব্লক (${bn(rows.length)})`}</span>
               {filter !== 'all' && <button type="button" className="ghost sm" onClick={() => setFilter('all')}>সবাই দেখুন</button>}
             </div>
+            {shown.length === 0 && <p className="muted small" style={{ margin: '10px 0 0' }}>এই মাসে এই অবস্থায় কেউ নেই।</p>}
             <ul className="list srows">
               {shown.map((r) => (
                 <li key={r.key} className={r.extra ? 'xrow' : ''}>
@@ -356,6 +356,8 @@ function ReviewerHome() {
     </div>
   )
 }
+
+type TileKey = 'all' | 'mine' | 'notyet' | 'other' | 'approved'
 
 export default function Home() {
   const { profile } = useAuth()
