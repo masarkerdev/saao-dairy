@@ -783,3 +783,7 @@ a.pk:hover { border-color: var(--ac); }
   .topnav a:not(.on) span { display: none; }
   .topnav a:not(.on) { padding: 8px 10px; }
 }
+
+/* PDF বানানোর সময় টেবিলের দাগ html2canvas আঁকে না (মোটা/দ্বিগুণ আঁকে); exportPdf নিজে সমান সরু দাগ আঁকে */
+.sheet.pdfcap td, .sheet.pdfcap th { border-color: transparent !important; }
+@media print { .sheet td, .sheet th { border-width: .5pt; } }

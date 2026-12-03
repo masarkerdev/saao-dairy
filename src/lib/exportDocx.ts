@@ -39,7 +39,7 @@ export async function monthToDocx(m: MonthData, signer: string[], heading = 'উ
       children: typeof children === 'string' ? [run(children, { bold: o.bold, size: o.size })] : children,
     })
 
-  const line = { style: BorderStyle.SINGLE, size: 6, color: '000000' }
+  const line = { style: BorderStyle.SINGLE, size: 4, color: '000000' }
   const borders = { top: line, bottom: line, left: line, right: line }
   const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
   const noBorders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none }
