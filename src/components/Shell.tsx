@@ -25,7 +25,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const nav = (cls: string) => (
     <nav className={cls} aria-label="মেনু">
       {links.filter((l) => !cls.startsWith('tabbar') || l[3]).map(([to, label, icon]) => (
-        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : '')}>
+        <NavLink key={to} to={to} end={to === '/'} title={label} aria-label={label} className={({ isActive }) => (isActive ? 'on' : '')}>
           <Icon name={icon} size={cls.startsWith('tabbar') ? 22 : 18} />
           <span>{label}</span>
         </NavLink>
